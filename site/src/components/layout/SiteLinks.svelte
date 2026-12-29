@@ -5,11 +5,10 @@ https://github.com/atcupps/Jupiterp/LICENSE).
 
 -->
 <script lang="ts">
-  import { base } from '$app/paths';
   import { page } from '$app/state';
   import NavBarLink from './NavBarLink.svelte';
   import DarkModeToggle from './DarkModeToggle.svelte';
-  import { AngleDownOutline, GithubSolid } from 'flowbite-svelte-icons';
+  import { AngleDownOutline, DiscordSolid, GithubSolid } from '#lib/icons';
 
   interface NavLink {
     link: string;
@@ -39,13 +38,13 @@ https://github.com/atcupps/Jupiterp/LICENSE).
         { link: '/privacy-policy', text: 'Privacy Policy' },
         { link: '/changelog', text: 'Changelog' },
         { link: '/bugs', text: 'Report Bugs' },
+        { link: '/discord', text: 'Discord', isExternal: true, icon: DiscordSolid },
         { link: 'https://github.com/atcupps/Jupiterp', text: 'GitHub', isExternal: true, icon: GithubSolid },
       ],
     },
   ];
 
-  // Strip the base path (set on GitHub Pages) so it compares against `link`.
-  const currentPath: string = $derived(page.url.pathname.slice(base.length) || '/');
+  const currentPath: string = $derived(page.route.id ?? '');
 </script>
 
 <!-- [START] Nav Menu Toggle -->
@@ -88,7 +87,8 @@ https://github.com/atcupps/Jupiterp/LICENSE).
           <label
             for="nav-list-{i}"
             class="nav-list-toggle hover:text-orange dark:hover:text-light-orange float-right origin-center transition-transform"
-            ><AngleDownOutline height="1.75rem" width="1.75rem" class="p-0.75" />
+          >
+            <AngleDownOutline height="1.75rem" width="1.75rem" class="p-0.75" />
           </label>
         </div>
 

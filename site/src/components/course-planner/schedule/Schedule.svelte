@@ -58,6 +58,8 @@ https://github.com/atcupps/Jupiterp/LICENSE).
   // Calculate schedule strictly as a $derived rune
   let schedule: Schedule = $derived(schedulify(appendHoveredSection(selections, hoveredSection)));
 
+  let dayCount = $derived(schedule.saturday?.length ? 6 : 5);
+
   $effect(() => {
     const selectionsWithHovered = appendHoveredSection(selections, hoveredSection);
 
@@ -78,6 +80,15 @@ https://github.com/atcupps/Jupiterp/LICENSE).
       if (localStart === -5 && localEnd === 5) {
         localStart = 8;
         localEnd = 16;
+      }
+
+      if (localStart < 0) {
+        localEnd -= localStart;
+        localStart = 0;
+      }
+      if (localEnd > 24) {
+        localStart -= localEnd - 24;
+        localEnd = 24;
       }
 
       // Avoid layout loops by checking equality before setting states
@@ -154,13 +165,12 @@ https://github.com/atcupps/Jupiterp/LICENSE).
     bind:this={elt}
     style="height:calc(100% - 1.5rem)"
     class="relative grid grow pl-9 2xl:pl-11"
-    class:grid-cols-5={schedule.other.length == 0}
-    class:grid-cols-6={schedule.other.length > 0}
+    style:grid-template-columns={`repeat(${dayCount + Number(schedule.other.length > 0)}, minmax(0, 1fr))`}
   >
     <!-- Background lines for the schedule -->
     <!-- format-check exempt 2 -->
     <div
-      style="width: {schedule.other.length == 0 ? 'calc(100% - 8px)' : '83.3%'};"
+      style="width: {schedule.other.length == 0 ? 'calc(100% - 8px)' : (100 * dayCount) / (dayCount + 1) + '%'};"
       class="absolute bottom-0 left-1 top-6 z-0"
     >
       <ScheduleBackground bind:earliest={earliestClassStart} bind:latest={latestClassEnd} bind:h={bgHeight} />
@@ -172,6 +182,10 @@ https://github.com/atcupps/Jupiterp/LICENSE).
     <ScheduleDay name="Wed" classes={schedule.wednesday} bind:earliestClassStart bind:latestClassEnd bind:bgHeight />
     <ScheduleDay name="Thu" classes={schedule.thursday} bind:earliestClassStart bind:latestClassEnd bind:bgHeight />
     <ScheduleDay name="Fri" classes={schedule.friday} bind:earliestClassStart bind:latestClassEnd bind:bgHeight />
+
+    {#if schedule.saturday?.length}
+      <ScheduleDay name="Sat" classes={schedule.saturday} bind:earliestClassStart bind:latestClassEnd bind:bgHeight />
+    {/if}
 
     <!-- 'Other' classes (OnlineAsync, Unspecified) -->
     {#if schedule.other.length > 0}
@@ -204,8 +218,8 @@ https://github.com/atcupps/Jupiterp/LICENSE).
         >
           <!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path
             d="M376.6 84.5c11.3-13.6 9.5-33.8-4.1-45.1s-33.8-9.5-45.1 4.1L192 206 56.6 43.5C45.3 29.9 25.1 28.1 11.5 39.4S-3.9 70.9 7.4 84.5L150.3 256 7.4 427.5c-11.3 13.6-9.5 33.8 4.1 45.1s33.8 9.5 45.1-4.1L192 306 327.4 468.5c11.3 13.6 31.5 15.4 45.1 4.1s15.4-31.5 4.1-45.1L233.7 256 376.6 84.5z"
-          /></svg
-        >
+          />
+        </svg>
       </button>
 
       <!-- Course info -->
